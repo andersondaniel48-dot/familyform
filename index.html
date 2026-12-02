@@ -299,7 +299,8 @@ $('#form').addEventListener('submit',async e=>{
   const btn=$('#saveBtn');btn.disabled=true;status('Saving…');
   try{const{error}=await db.from('responses').upsert(data);if(error)throw error;
     status('Saved! Check the Results tab to see how everyone lines up.');btn.textContent='Update our answers';load()}
-  catch(err){status("Couldn't save. Check your connection and try again.",true)}
+  catch(err){const why=[err&&err.code,err&&err.message].filter(Boolean).join(': ').slice(0,160);
+    status("Couldn't save. "+(why?'('+why+')':'Check your connection and try again.'),true)}
   finally{btn.disabled=false}
 });
 
@@ -363,7 +364,8 @@ async function load(){
     all=(data||[]).map(toRow);
     if(!filled){const mine=all.find(r=>r.id===me);if(mine)fill(mine);filled=true}
     renderResults();
-  }catch(e){if(!all.length)$('#res').innerHTML='<p class="empty">Couldn\'t load results right now. Pull down to refresh in a moment.</p>'}
+  }catch(e){const why=[e&&e.code,e&&e.message].filter(Boolean).join(': ').slice(0,160);
+    if(!all.length)$('#res').innerHTML='<p class="empty">Couldn\'t load results right now.'+(why?' ('+esc(why)+')':'')+'</p>'}
   finally{loading=false}
 }
 function offline(msg){const g=$('#gate');g.hidden=false;g.textContent=msg;$('#res').innerHTML='<p class="empty">'+esc(msg)+'</p>'}

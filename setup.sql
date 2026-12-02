@@ -1,4 +1,5 @@
--- Run once in Supabase: SQL Editor -> New query -> paste -> Run.
+-- Run in Supabase: SQL Editor -> New query -> paste -> Run.
+-- Safe to run more than once.
 create table if not exists public.responses (
   id          uuid primary key,
   household   text not null check (char_length(household) between 1 and 60),
@@ -14,6 +15,10 @@ create table if not exists public.responses (
   updated_at  timestamptz not null default now()
 );
 
+-- Let the page's public key use the table (newer projects don't grant this automatically)
+grant usage on schema public to anon;
+grant select, insert, update on public.responses to anon;
+
 alter table public.responses enable row level security;
 
 -- Anyone with the link can read, add and edit answers. Nobody can delete from the page
@@ -26,4 +31,13 @@ create policy "poll insert" on public.responses for insert to anon with check (t
 create policy "poll update" on public.responses for update to anon using (true) with check (true);
 
 -- Live updates on the Results tab
-alter publication supabase_realtime add table public.responses;
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'responses') then
+    alter publication supabase_realtime add table public.responses;
+  end if;
+end $$;
+
+-- Refresh the API's view of the table
+notify pgrst, 'reload schema';
