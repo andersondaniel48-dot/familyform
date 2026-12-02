@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summer Trip Poll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful family-group-chat energy, but tidy and fast to fill in on a phone
+   IDEA: a postcard from a summer cabin trip, mountains over a lake
+   PICTURE: illustrated mountain-and-lake band, then the form itself as one calm column
+   COLOUR and TYPE: lake blue field, pine support, sunshine yellow accent; Baloo 2 + Nunito Sans
+   LAYOUT: sticky tabs (answers / results), question cards, calendar heatmap + bars for results */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1a25);--ink:light-dark(#13222e,#eef3f6);--muted:light-dark(#566876,#9fb2c0);
+--lake:light-dark(#0f4c75,#7cc4f0);--card:light-dark(#f1f6f9,#12283a);--line:light-dark(#d5e1e9,#25425a);
+--chip:light-dark(#ffffff,#0d2131);--pine:light-dark(#2f6b4f,#7fcfa3);--sun:#ffc93c;--red:#e4572e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.hero{background:#0f4c75;color:#fff}
+.hero .txt{max-width:720px;margin:0 auto;padding:clamp(24px,5vw,44px) max(4vw,16px) 4px}
+.hero h1{font-size:clamp(32px,7vw,48px)}
+.hero p{margin:.4em 0 0;color:#d4eaf8;max-width:52ch}
+.hero svg{display:block;width:100%;height:clamp(110px,17vw,180px)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 12px}
+.tabs button{flex:1;max-width:230px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:700 16px "Nunito Sans",sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--lake);color:var(--bg)}
+main{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.q{background:var(--card);border-radius:18px;padding:20px;margin:0 0 14px}
+.q h2{font-size:22px}.sub{color:var(--muted);font-size:15px;margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:600 16px "Nunito Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lake);border-color:var(--lake);color:var(--bg)}
+.hint{color:var(--red);font-size:14px;margin:6px 0 0;font-weight:600}.hint:empty{display:none}
+label.f{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+input,textarea{font:16px "Nunito Sans",sans-serif;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-top:14px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:700 22px/1 "Nunito Sans",sans-serif;cursor:pointer}
+.step output{font:700 26px "Baloo 2",sans-serif;min-width:2ch;text-align:center}
+.money{position:relative;margin-bottom:10px}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font:700 22px "Baloo 2",sans-serif}
+.money input{padding-left:32px;font:700 24px "Baloo 2",sans-serif}
+.calbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.calbar .note{color:var(--muted);font-size:15px;flex:1 1 200px}
+.link{background:none;border:0;color:var(--lake);font:700 15px "Nunito Sans",sans-serif;cursor:pointer;min-height:44px;padding:0 6px}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+.month h4{font-size:18px;margin:0 0 6px}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk b{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
+.day{height:40px;border:0;border-radius:9px;background:var(--chip);color:var(--ink);font:600 15px "Nunito Sans",sans-serif;display:grid;place-items:center;padding:0;cursor:pointer}
+.day.off{background:var(--red);color:#fff;text-decoration:line-through}
+.day.start{outline:3px solid var(--sun);outline-offset:-3px}
+.day.ro{cursor:default;background:color-mix(in oklab,var(--red) var(--p),var(--chip))}
+.day.ro.free{background:color-mix(in oklab,var(--pine) 22%,var(--chip))}
+.day.ro.hot{color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--sun);color:#13222e;font:700 18px "Nunito Sans",sans-serif;cursor:pointer}
+.go:disabled{opacity:.6}
+#status{font-size:15px;flex:1 1 220px}#status.err{color:var(--red);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:18px;padding:16px 18px}
+.stat b{display:block;font:700 clamp(30px,7vw,40px)/1.05 "Baloo 2",sans-serif;color:var(--lake);white-space:nowrap}
+.stat span{font-size:14px;color:var(--muted)}
+.stat.big{background:#0f4c75;color:#fff}.stat.big b{color:var(--sun)}.stat.big span{color:#d4eaf8}
+.win{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.win li{background:var(--chip);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.win strong{font:700 19px "Baloo 2",sans-serif;white-space:nowrap}.win em{font-style:normal;font-weight:700;color:var(--pine)}.win em.some{color:var(--red)}
+.win small{flex-basis:100%;color:var(--muted);font-size:14px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px}
+.bar .t{grid-column:1/-1;height:10px;border-radius:99px;background:var(--chip);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--lake);border-radius:99px;transition:width .5s}
+.bar.top .t i{background:var(--sun)}
+.bar b{font-weight:700;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.rm{background:none;border:0;color:var(--lake);font:700 14px "Nunito Sans",sans-serif;cursor:pointer;min-height:36px}
+.empty,.msg{color:var(--muted);text-align:center;padding:30px 10px}
+.fine{color:var(--muted);font-size:14px;margin:6px 0 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar .t i{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="hero">
+  <div class="txt">
+    <h1>Summer 2027 family trip</h1>
+    <p>Budget, blackout dates and what matters most. One response per household, about 2 minutes. Totals update live for everyone.</p>
+  </div>
+  <svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4c75"/><stop offset="1" stop-color="#3f86b5"/></linearGradient>
+      <linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6a99"/><stop offset="1" stop-color="#0b3a5a"/></linearGradient>
+      <symbol id="pn" viewBox="0 0 20 40"><path d="M10 0 20 30H0Z" fill="#2f6b4f"/><path d="M10 0 20 30H10Z" fill="#234f3b"/><rect x="9" y="30" width="2" height="10" fill="#4a3022"/></symbol>
+    </defs>
+    <rect width="1200" height="190" fill="url(#sky)"/>
+    <circle cx="930" cy="62" r="34" fill="#ffc93c"/><circle cx="930" cy="62" r="50" fill="#ffc93c" opacity=".18"/>
+    <path d="M0 150 140 70 250 125 380 40 520 130 640 75 760 135 900 55 1040 125 1200 70V190H0Z" fill="#2c6f9c"/>
+    <path d="M380 40 410 58 395 60 380 52 366 62 352 58Z M900 55 930 74 914 74 900 66 886 76 872 72Z" fill="#eaf4fb"/>
+    <path d="M0 165 180 105 320 150 470 95 620 155 800 110 980 160 1200 115V190H0Z" fill="#1c5a80"/>
+    <rect y="160" width="1200" height="30" fill="url(#lk)"/>
+    <path d="M120 172h70M420 178h110M760 170h60M980 180h120" stroke="#8fc6e8" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+    <g>
+      <use href="#pn" x="30" y="118" width="22" height="44"/><use href="#pn" x="56" y="128" width="16" height="32"/>
+      <use href="#pn" x="250" y="112" width="26" height="50"/><use href="#pn" x="280" y="124" width="18" height="36"/>
+      <use href="#pn" x="560" y="120" width="20" height="40"/><use href="#pn" x="585" y="110" width="26" height="52"/>
+      <use href="#pn" x="1050" y="114" width="24" height="48"/><use href="#pn" x="1080" y="126" width="18" height="36"/><use href="#pn" x="1150" y="120" width="22" height="42"/>
+    </g>
+    <g transform="translate(700 128)">
+      <path d="M0 14 22 0 44 14Z" fill="#8a3b22"/><rect x="4" y="14" width="36" height="20" fill="#b8673f"/>
+      <rect x="10" y="19" width="8" height="8" fill="#ffc93c"/><rect x="26" y="20" width="8" height="14" fill="#5a2e1c"/>
+    </g>
+  </svg>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button id="tabA" role="tab" aria-selected="true" aria-controls="answers">Your answers</button>
+  <button id="tabR" role="tab" aria-selected="false" aria-controls="results">Results</button>
+</nav>
+
+<main>
+<section id="answers">
+<p class="msg" id="gate" hidden></p>
+<form id="form" novalidate>
+  <div class="q">
+    <h2>Your household</h2>
+    <p class="sub">Fill this out once for your whole family. You can come back and edit it anytime.</p>
+    <label class="f" for="hh">Household name</label>
+    <input id="hh" maxlength="60" autocomplete="off" placeholder="e.g. David &amp; Sarah">
+    <div class="row">
+      <div><label class="f" id="la">Adults coming</label><div class="step" aria-labelledby="la"><button type="button" data-step="adults" data-d="-1" aria-label="Fewer adults">−</button><output id="o-adults">2</output><button type="button" data-step="adults" data-d="1" aria-label="More adults">+</button></div></div>
+      <div><label class="f" id="lk2">Kids coming</label><div class="step" aria-labelledby="lk2"><button type="button" data-step="kids" data-d="-1" aria-label="Fewer kids">−</button><output id="o-kids">0</output><button type="button" data-step="kids" data-d="1" aria-label="More kids">+</button></div></div>
+    </div>
+  </div>
+
+  <div class="q">
+    <h2>Your Airbnb budget</h2>
+    <p class="sub">The most your household can put toward the Airbnb for the whole stay. Travel and food are separate.</p>
+    <div class="money"><span>$</span><input id="budget" inputmode="numeric" placeholder="1,200" aria-label="Household Airbnb budget in dollars"></div>
+    <div class="chips" id="presets"></div>
+  </div>
+
+  <div class="q">
+    <h2>What kind of trip?</h2>
+    <p class="sub">Pick up to 2.</p>
+    <div class="chips" id="g-tripTypes"></div><p class="hint" id="h-tripTypes"></p>
+  </div>
+
+  <div class="q">
+    <h2>How long?</h2>
+    <div class="chips" id="g-length" style="margin-top:12px"></div>
+  </div>
+
+  <div class="q">
+    <h2>How far will you travel?</h2>
+    <div class="chips" id="g-travel" style="margin-top:12px"></div>
+  </div>
+
+  <div class="q">
+    <h2>What matters most in the rental?</h2>
+    <p class="sub">Pick up to 3.</p>
+    <div class="chips" id="g-priorities"></div><p class="hint" id="h-priorities"></p>
+  </div>
+
+  <div class="q">
+    <h2>Blackout dates</h2>
+    <p class="sub">Tap the days your household <strong>can't</strong> go (camps, work, weddings, sports…). Leave everything else open.</p>
+    <div class="calbar">
+      <button type="button" class="chip" id="rangeBtn" aria-pressed="false">Select a range</button>
+      <span class="note" id="calNote" aria-live="polite">No days blocked yet.</span>
+      <button type="button" class="link" id="clearCal">Clear all</button>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div>
+
+  <div class="q">
+    <h2>Anything else?</h2>
+    <p class="sub">Optional: must-haves, deal-breakers, places you love.</p>
+    <textarea id="notes" maxlength="500" aria-label="Notes"></textarea>
+  </div>
+
+  <div class="savebar">
+    <button class="go" id="saveBtn" type="submit">Save our answers</button>
+    <span id="status" aria-live="polite"></span>
+  </div>
+  <p class="fine">No sign-in needed. Anyone with this link can see each household's answers, so keep it in the family chat.</p>
+</form>
+</section>
+
+<section id="results" hidden><div id="res"><p class="empty">Loading answers…</p></div></section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const Y=2027,MONTHS=[5,6,7];
+const TYPES=[["mtn","Mountains & cabins"],["beach","Beach"],["lake","Lake house"],["city","City trip"],["parks","Theme parks"],["any","Open to anything"]];
+const LENGTHS=[["n3","Long weekend (3 nights)",3],["n5","4–5 nights",5],["n7","A full week (7 nights)",7]];
+const TRAVEL=[["d4","Drive under 4 hrs"],["d8","Drive up to 8 hrs"],["fly","Happy to fly"]];
+const PRI=[["pool","Pool or hot tub"],["hike","Hiking & outdoors"],["water","On the water"],["kids","Kid-friendly"],["rooms","A bedroom per family"],["kitchen","Big kitchen & table"],["games","Game room"],["town","Walk to town"],["quiet","Quiet & secluded"],["pets","Pet-friendly"]];
+const GROUPS={tripTypes:{opts:TYPES,max:2},length:{opts:LENGTHS,max:1},travel:{opts:TRAVEL,max:1},priorities:{opts:PRI,max:3}};
+const PRESETS=[500,1000,1500,2000,3000];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=(m,d)=>`${Y}-${pad(m+1)}-${pad(d)}`;
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const fmt=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const days=[];for(const m of MONTHS){const n=new Date(Y,m+1,0).getDate();for(let d=1;d<=n;d++)days.push(key(m,d))}
+
+let form={household:'',adults:2,kids:0,tripTypes:[],length:'',travel:'',priorities:[]};
+let blocked=new Set(),rangeMode=false,rangeStart=null;
+const newId=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+const IDK='familyTripPollId';
+let me=null;try{me=localStorage.getItem(IDK)}catch(e){}
+if(!me){me=newId();try{localStorage.setItem(IDK,me)}catch(e){}}
+let db=null,all=[],filled=false;
+
+function renderChips(){
+  for(const[g,{opts}]of Object.entries(GROUPS)){
+    const sel=[].concat(form[g]||[]);
+    $('#g-'+g).innerHTML=opts.map(([id,label])=>`<button type="button" class="chip" data-g="${g}" data-id="${id}" aria-pressed="${sel.includes(id)}">${esc(label)}</button>`).join('');
+  }
+}
+function pick(g,id){
+  const{max}=GROUPS[g];const h=document.getElementById('h-'+g);
+  if(max===1){form[g]=form[g]===id?'':id}
+  else{const a=form[g],i=a.indexOf(id);
+    if(i>=0)a.splice(i,1);
+    else if(a.length>=max){if(h)h.textContent=`Pick up to ${max}. Tap one to unselect it first.`;return}
+    else a.push(id)}
+  if(h)h.textContent='';renderChips();
+}
+function calHTML(mode,counts,total){
+  return MONTHS.map(m=>{
+    const first=new Date(Y,m,1).getDay(),n=new Date(Y,m+1,0).getDate();let cells='';
+    for(let i=0;i<first;i++)cells+='<span></span>';
+    for(let d=1;d<=n;d++){const k=key(m,d);
+      if(mode==='edit'){const on=blocked.has(k);
+        cells+=`<button type="button" class="day${on?' off':''}${rangeStart===k?' start':''}" data-k="${k}" aria-pressed="${on}" aria-label="${fmt(k)}${on?', blocked':''}">${d}</button>`}
+      else{const c=counts[k]||0,p=total?Math.round(c/total*100):0;
+        cells+=`<span class="day ro${c?'':' free'}${p>50?' hot':''}" style="--p:${Math.max(p,c?25:0)}%" title="${fmt(k)}: ${c} of ${total} households blocked">${d}</span>`}}
+    return `<div class="month"><h4>${new Date(Y,m,1).toLocaleDateString('en-US',{month:'long'})}</h4><div class="wk">${['S','M','T','W','T','F','S'].map(x=>`<b>${x}</b>`).join('')}</div><div class="grid">${cells}</div></div>`;
+  }).join('');
+}
+function renderCal(){
+  $('#cal').innerHTML=calHTML('edit');
+  $('#rangeBtn').setAttribute('aria-pressed',rangeMode);
+  $('#calNote').textContent=rangeMode?(rangeStart?`Now tap the last day (from ${fmt(rangeStart)}).`:'Tap the first day of the range.'):(blocked.size?`${blocked.size} day${blocked.size>1?'s':''} blocked.`:'No days blocked yet.');
+}
+function tapDay(k){
+  if(!rangeMode){blocked.has(k)?blocked.delete(k):blocked.add(k)}
+  else if(!rangeStart){rangeStart=k}
+  else{const[a,b]=[rangeStart,k].sort(),ia=days.indexOf(a),ib=days.indexOf(b),un=blocked.has(a)&&blocked.has(b);
+    for(let i=ia;i<=ib;i++)un?blocked.delete(days[i]):blocked.add(days[i]);rangeStart=null;rangeMode=false}
+  renderCal();
+}
+function setStep(f,d){form[f]=Math.max(f==='adults'?1:0,Math.min(20,form[f]+d));$('#o-'+f).textContent=form[f]}
+function status(t,err){const s=$('#status');s.textContent=t;s.classList.toggle('err',!!err)}
+
+$('#presets').innerHTML=PRESETS.map(v=>`<button type="button" class="chip" data-preset="${v}">${money(v)}</button>`).join('');
+$('#form').addEventListener('click',e=>{
+  const c=e.target.closest('.chip[data-g]');if(c){pick(c.dataset.g,c.dataset.id);return}
+  const p=e.target.closest('[data-preset]');if(p){$('#budget').value=Number(p.dataset.preset).toLocaleString('en-US');return}
+  const s=e.target.closest('[data-step]');if(s){setStep(s.dataset.step,+s.dataset.d);return}
+  const d=e.target.closest('.day[data-k]');if(d)tapDay(d.dataset.k);
+});
+$('#rangeBtn').addEventListener('click',()=>{rangeMode=!rangeMode;rangeStart=null;renderCal()});
+$('#clearCal').addEventListener('click',()=>{blocked.clear();rangeStart=null;renderCal()});
+$('#budget').addEventListener('blur',e=>{const v=parseInt(e.target.value.replace(/[^\d]/g,''),10);e.target.value=Number.isFinite(v)?v.toLocaleString('en-US'):''});
+
+function fill(r){
+  form={household:r.household||'',adults:+r.adults||1,kids:+r.kids||0,
+    tripTypes:Array.isArray(r.tripTypes)?r.tripTypes.slice(0,2):[],length:r.length||'',travel:r.travel||'',
+    priorities:Array.isArray(r.priorities)?r.priorities.slice(0,3):[]};
+  blocked=new Set(Array.isArray(r.blackout)?r.blackout:[]);
+  $('#hh').value=form.household;$('#o-adults').textContent=form.adults;$('#o-kids').textContent=form.kids;
+  $('#budget').value=r.budget>0?Number(r.budget).toLocaleString('en-US'):'';$('#notes').value=r.notes||'';
+  $('#saveBtn').textContent='Update our answers';renderChips();renderCal();
+}
+
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  form.household=$('#hh').value.trim();
+  if(!form.household){status('Add your household name first.',true);$('#hh').focus();return}
+  if(!db){status("The poll isn't connected yet. Try again in a bit.",true);return}
+  const b=parseInt($('#budget').value.replace(/[^\d]/g,''),10);
+  const data={id:me,household:form.household.slice(0,60),adults:form.adults,kids:form.kids,budget:Number.isFinite(b)?b:null,
+    trip_types:form.tripTypes,length:form.length||null,travel:form.travel||null,priorities:form.priorities,
+    blackout:[...blocked].sort(),notes:$('#notes').value.trim().slice(0,500),updated_at:new Date().toISOString()};
+  const btn=$('#saveBtn');btn.disabled=true;status('Saving…');
+  try{const{error}=await db.from('responses').upsert(data);if(error)throw error;
+    status('Saved! Check the Results tab to see how everyone lines up.');btn.textContent='Update our answers';load()}
+  catch(err){status("Couldn't save. Check your connection and try again.",true)}
+  finally{btn.disabled=false}
+});
+
+function tally(field,opts){
+  const n={};for(const r of all)for(const v of[].concat(r[field]||[]))if(v)n[v]=(n[v]||0)+1;
+  return opts.map(([id,label,x])=>({id,label,x,c:n[id]||0})).sort((a,b)=>b.c-a.c);
+}
+function bars(title,list,total){
+  const top=list[0]?.c||0;
+  return `<div class="q"><h2>${esc(title)}</h2><div class="bars" style="margin-top:12px">${list.map(o=>`<div class="bar${o.c&&o.c===top?' top':''}"><span>${esc(o.label)}</span><b>${o.c} of ${total}</b><div class="t"><i style="width:${total?o.c/total*100:0}%"></i></div></div>`).join('')}</div></div>`;
+}
+function renderResults(){
+  const n=all.length;$('#tabR').textContent=`Results (${n})`;
+  if(!n){$('#res').innerHTML='<p class="empty">No answers yet. Be the first household in!</p>';return}
+  const adults=all.reduce((a,r)=>a+(+r.adults||0),0),kids=all.reduce((a,r)=>a+(+r.kids||0),0);
+  const budgets=all.map(r=>+r.budget).filter(x=>x>0),sum=budgets.reduce((a,b)=>a+b,0);
+  const lens=tally('length',LENGTHS),win=lens[0].c?lens[0]:{x:7,label:'A full week (7 nights)'};
+  const nights=win.x,span=nights+1;
+  const sets=all.map(r=>new Set(Array.isArray(r.blackout)?r.blackout:[]));
+  const counts={};for(const s of sets)for(const k of s)counts[k]=(counts[k]||0)+1;
+  const cands=[];for(let i=0;i+span<=days.length;i++){const who=[];sets.forEach((s,h)=>{for(let j=i;j<i+span;j++)if(s.has(days[j])){who.push(h);break}});cands.push({i,who})}
+  cands.sort((a,b)=>a.who.length-b.who.length||a.i-b.i);
+  const picks=[];for(const c of cands){if(picks.every(p=>Math.abs(p.i-c.i)>=span))picks.push(c);if(picks.length===3)break}
+  const winHTML=picks.map(p=>{const free=n-p.who.length;
+    return `<li><strong>${fmt(days[p.i])} – ${fmt(days[p.i+span-1])}</strong><em class="${p.who.length?'some':''}">${free===n?`All ${n} households free`:`${free} of ${n} free`}</em>${p.who.length?`<small>Blocked: ${p.who.map(h=>esc(all[h].household||'Someone')).join(', ')}</small>`:''}</li>`}).join('');
+  const rowsHTML=all.map(r=>`<tr><td>${esc(r.household||'Someone')}</td><td class="n">${(+r.adults||0)} + ${(+r.kids||0)}</td><td class="n">${r.budget>0?money(r.budget):'—'}</td><td>${esc(r.notes||'')}</td><td class="n">${r.id===me?'<span class="fine">That\'s you</span>':`<button class="rm" data-edit="${esc(r.id)}">This is us</button>`}</td></tr>`).join('');
+  $('#res').innerHTML=`
+  <div class="stats">
+    <div class="stat big"><b>${money(sum)}</b><span>Combined Airbnb budget${budgets.length<n?` (${budgets.length} of ${n} gave one)`:''}</span></div>
+    <div class="stat"><b>${sum?money(sum/nights):'—'}</b><span>per night for ${nights} nights</span></div>
+    <div class="stat"><b>${n}</b><span>household${n>1?'s':''} answered</span></div>
+    <div class="stat"><b>${adults+kids}</b><span>${adults} adults, ${kids} kids</span></div>
+  </div>
+  <div class="q"><h2>Best dates for ${esc(win.label.toLowerCase())}</h2><p class="sub">Check-in to check-out windows with the fewest blackout conflicts, June–August ${Y}.</p><ul class="win">${winHTML}</ul></div>
+  <div class="q"><h2>Who's blocked when</h2><div class="cal" style="margin-top:12px">${calHTML('ro',counts,n)}</div>
+    <div class="legend"><span><i style="background:color-mix(in oklab,var(--pine) 22%,var(--chip))"></i>Everyone free</span><span><i style="background:color-mix(in oklab,var(--red) 35%,var(--chip))"></i>Some blocked</span><span><i style="background:var(--red)"></i>Most or all blocked</span></div></div>
+  ${bars('Trip type',tally('tripTypes',TYPES),n)}
+  ${bars('Rental priorities',tally('priorities',PRI),n)}
+  ${bars('Trip length',lens,n)}
+  ${bars('Travel distance',tally('travel',TRAVEL),n)}
+  <div class="q"><h2>Households</h2><table class="stack" style="margin-top:10px"><thead><tr><th>Household</th><th class="n">Adults + kids</th><th class="n">Budget</th><th>Notes</th><th class="n">Edit</th></tr></thead><tbody>${rowsHTML}</tbody></table>
+  <p class="fine">On a different phone? Tap "This is us" next to your household to edit your answers from here.</p></div>`;
+}
+$('#res').addEventListener('click',e=>{
+  const b=e.target.closest('[data-edit]');if(!b)return;
+  const r=all.find(x=>x.id===b.dataset.edit);if(!r)return;
+  me=r.id;try{localStorage.setItem(IDK,me)}catch(err){}
+  fill(r);renderResults();tab(false);status('Editing '+r.household+'. Make changes, then tap Update.');
+});
+
+function tab(r){$('#tabA').setAttribute('aria-selected',!r);$('#tabR').setAttribute('aria-selected',r);$('#answers').hidden=r;$('#results').hidden=!r;window.scrollTo({top:0})}
+$('#tabA').addEventListener('click',()=>tab(false));$('#tabR').addEventListener('click',()=>tab(true));
+
+const toRow=d=>({id:d.id,household:d.household,adults:d.adults,kids:d.kids,budget:d.budget,tripTypes:d.trip_types||[],
+  length:d.length,travel:d.travel,priorities:d.priorities||[],blackout:d.blackout||[],notes:d.notes,updated:Date.parse(d.updated_at)||0});
+let loading=false;
+async function load(){
+  if(!db||loading)return;loading=true;
+  try{const{data,error}=await db.from('responses').select('*').order('updated_at',{ascending:true});
+    if(error)throw error;
+    all=(data||[]).map(toRow);
+    if(!filled){const mine=all.find(r=>r.id===me);if(mine)fill(mine);filled=true}
+    renderResults();
+  }catch(e){if(!all.length)$('#res').innerHTML='<p class="empty">Couldn\'t load results right now. Pull down to refresh in a moment.</p>'}
+  finally{loading=false}
+}
+function offline(msg){const g=$('#gate');g.hidden=false;g.textContent=msg;$('#res').innerHTML='<p class="empty">'+esc(msg)+'</p>'}
+
+renderChips();renderCal();
+{
+  const cfg=window.POLL_CONFIG||{};
+  if(!window.supabase||!cfg.url||!cfg.key||/YOUR_/.test(cfg.url+cfg.key)){offline("This poll isn't connected to its database yet. Check back soon!")}
+  else{
+    db=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false}});
+    load();
+    try{db.channel('responses-live').on('postgres_changes',{event:'*',schema:'public',table:'responses'},()=>load()).subscribe()}catch(e){}
+    setInterval(()=>{if(!document.hidden)load()},30000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+  }
+}
+}
+</script>
+</body></html>
